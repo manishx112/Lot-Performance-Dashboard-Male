@@ -1,0 +1,16 @@
+// Cloudflare Worker that serves the Male dashboard at https://man-lot-dashboard.manishx112.workers.dev
+// Deploy from the repo root:  npm run deploy:worker   (first time: npx wrangler login)
+// SYNC_TOKEN is a secret (npx wrangler secret put SYNC_TOKEN) — never put it here.
+{
+  "name": "man-lot-dashboard",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+  // public/ = the page; /api/* falls through to src/index.js
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "kv_namespaces": [{ "binding": "LOT_KV", "id": "b1e7981981a5422983130574e312c7bd" }],
+  "vars": { "APPS_SCRIPT_URL": "https://script.google.com/macros/s/AKfycbxG8sRwANsEUjSm5adx4zjgqGbteLGMDvhjz0ZqPutagaQmT3MFnvq9HnAc9j_ob2BaPw/exec" },
+  // every 10 min 10:30–19:00 IST (05:00–13:30 UTC); src/index.js also guards the window
+  "triggers": { "crons": ["*/10 5-12 * * *", "0,10,20,30 13 * * *"] },
+  "workers_dev": true,
+  "preview_urls": true
+}

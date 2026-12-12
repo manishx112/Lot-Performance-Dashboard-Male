@@ -2,6 +2,7 @@
   "name": "lot-tracking-dashboard",
   "private": true,
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "deploy:worker": "node -e \"require('fs').copyFileSync('stage-output.js','worker/public/stage-output.js')\" && cd worker && npx wrangler deploy"
   }
 }

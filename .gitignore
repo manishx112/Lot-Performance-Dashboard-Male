@@ -1,3 +1,7 @@
 .claude/
 .gemini/
 *.log
+
+# Worker: copied from the root stage-output.js by npm run deploy:worker
+worker/public/stage-output.js
+worker/.wrangler/
