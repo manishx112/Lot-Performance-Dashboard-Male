@@ -417,11 +417,13 @@
         /* ---------- TOP BAR ---------- */
         .top-bar {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
+            flex-direction: column;
             margin-bottom: 24px;
-            flex-wrap: wrap;
-            gap: 12px;
+            gap: 14px;
+            /* fadeUp's transform makes this its own layer; lift it so the Date popover
+               opens over the KPI cards instead of underneath them */
+            position: relative;
+            z-index: 20;
         }
 
         .top-bar-left {
@@ -465,6 +467,263 @@
             }
         }
 
+        /* ---------- TOP BAR: status row + one filter panel ---------- */
+        .tb-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .tb-status,
+        .tb-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tb-filters {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 22px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 10px 16px;
+            box-shadow: var(--shadow);
+        }
+
+        /* inside the panel the sliders sit on a tint, not as floating cards */
+        .tb-filters .lot-slider {
+            background: var(--bg, #f1f5f9);
+            box-shadow: none;
+        }
+
+        .tb-filters .slider-group + .slider-group {
+            border-left: 1px solid var(--border);
+            padding-left: 22px;
+        }
+
+        .tb-filters .date-btn { min-width: 150px; text-align: left; }
+
+        /* 768px: same breakpoint where the sliders already go full width */
+        @media (max-width: 768px) {
+            .tb-actions { width: 100%; }
+            .tb-actions .reset-btn { flex: 1; padding: 11px; }
+            .tb-filters { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+            .tb-filters .slider-group + .slider-group { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 10px; }
+            .tb-filters .slider-cap { width: 78px; flex: none; }   /* fits "Collection" */
+            .tb-filters .lot-slider { flex: 1; }
+            .tb-filters .lot-slider-opt { padding: 10px 6px; font-size: 13px; }
+            .tb-filters .date-btn { flex: 1; min-width: 0; padding: 11px 14px; }
+        }
+
+        /* ---------- DATE FILTER + STAGE OUTPUT ---------- */
+        .date-filter {
+            position: relative;
+        }
+
+        .date-btn[aria-expanded="true"],
+        .date-btn.active {
+            border-color: var(--rose);
+            color: var(--rose);
+        }
+
+        .date-pop {
+            position: absolute;
+            left: 0;   /* placeDatePop() nudges this to keep the panel on screen */
+            top: calc(100% + 8px);
+            z-index: 50;
+            width: min(330px, calc(100vw - 32px));
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: var(--shadow-lift);
+            padding: 16px;
+        }
+
+        .date-pop[hidden] {
+            display: none;
+        }
+
+        .dp-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin: 0 0 8px;
+        }
+
+        .dp-quick {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .dp-quick .reset-btn.active {
+            background: var(--rose);
+            border-color: var(--rose);
+            color: #fff;
+        }
+
+        .dp-range {
+            display: grid;
+            /* minmax(0,…): a date input's own width must not push Apply out of the popover */
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+            gap: 8px;
+            align-items: end;
+            margin-bottom: 16px;
+        }
+
+        .dp-range label {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .dp-range input {
+            font-family: inherit;
+            font-size: 13px;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .dp-months {
+            max-height: 230px;
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .dp-year {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            padding: 8px 8px 4px;
+        }
+
+        .dp-month {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .dp-month:hover {
+            background: #f8fafc;
+        }
+
+        .output-chips {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .output-chip {
+            text-align: left;
+            border: 1px solid var(--border);
+            background: var(--card);
+            border-radius: 12px;
+            padding: 12px 14px;
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--text);
+            transition: border-color .2s, background-color .2s;
+        }
+
+        .output-chip:hover {
+            border-color: var(--rose);
+        }
+
+        .output-chip.active {
+            border-color: var(--rose);
+            background: var(--rose-tint);
+        }
+
+        .oc-name {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .oc-val {
+            display: block;
+            font-size: 20px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .oc-sub {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .output-table-wrap {
+            max-height: 420px;
+            overflow: auto;
+        }
+
+        .output-table .oc-pcs span { display: none; }
+
+        /* Phones: each lot becomes a small card (lot + pieces, item, then labelled
+           vendor/dates) instead of a 7-column table that needs sideways scrolling */
+        @media (max-width: 576px) {
+            .output-table-wrap { max-height: none; overflow: visible; }
+            table.lot-table.output-table thead { display: none; }
+            table.lot-table.output-table, table.lot-table.output-table tbody { display: block; }
+            table.lot-table.output-table tr {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 2px 12px;
+                padding: 10px 2px;
+                border-bottom: 1px solid var(--border);
+            }
+            table.lot-table.output-table td { display: block; padding: 0; border: 0; font-size: 12px; }
+            table.lot-table.output-table .oc-lot { font-weight: 700; font-size: 14px; }
+            table.lot-table.output-table .oc-pcs { grid-row: 1; grid-column: 2; font-weight: 700; font-size: 14px; text-align: right; }
+            table.lot-table.output-table .oc-pcs span { display: inline; font-weight: 500; color: var(--muted); font-size: 11px; }
+            table.lot-table.output-table .oc-item { grid-column: 1 / -1; color: var(--text); }
+            table.lot-table.output-table .oc-field { grid-column: 1 / -1; color: var(--muted); }
+            table.lot-table.output-table .oc-field::before { content: attr(data-label) ": "; font-weight: 600; }
+        }
+
+        .output-empty {
+            color: var(--muted);
+            font-size: 14px;
+            padding: 16px 4px;
+        }
+
+        .slider-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .slider-cap {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            white-space: nowrap;
+        }
         /* Collection filter chips */
         .collection-filter {
             display: inline-flex;
@@ -2060,10 +2319,6 @@
                 align-items: stretch;
             }
 
-            .top-bar-left {
-                width: 100%;
-                justify-content: space-between;
-            }
 
             .record-pill {
                 font-size: 12px;
@@ -2077,17 +2332,6 @@
                 flex: 1;
             }
 
-            /* Sync badge + Refresh share one full-width row; the badge keeps its
-               natural width so "Updated 6 min ago" never wraps mid-phrase */
-            .refresh-group {
-                display: flex;
-                width: 100%;
-                gap: 8px;
-            }
-
-            .refresh-group .sync-status {
-                flex: none;
-            }
 
             .reset-btn {
                 width: 100%;
@@ -2523,44 +2767,56 @@
                 </button>
             </div>
 
-            <div class="quick-actions fadeUp">
-                <button class="qa-btn refresh" id="refreshNowBtn" type="button">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="23 4 23 10 17 10" />
-                        <polyline points="1 20 1 14 7 14" />
-                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-                    </svg>
-                    Refresh Now
-                </button>
-                <button class="qa-btn pdf" id="exportPdfBtn" type="button">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                        <line x1="16" y1="13" x2="8" y2="13" />
-                        <line x1="16" y1="17" x2="8" y2="17" />
-                        <polyline points="10 9 9 9 8 9" />
-                    </svg>
-                    Export PDF
-                </button>
-            </div>
-
             <div class="top-bar fadeUp">
-                <div class="top-bar-left">
+              <div class="tb-row">
+                <div class="tb-status">
                     <div class="record-pill"><span class="live-dot"></span> <span id="recordCount">0</span> lots tracked
                     </div>
+                    <span class="sync-status" id="syncStatus" title="Last successful pull from the production sheet"></span>
+                </div>
+                <div class="tb-actions">
+                    <button class="reset-btn" id="resetBtn">↻ Refresh Now</button>
+                    <button class="reset-btn" id="exportPdfBtn"
+                        style="background:var(--plum-tint);color:var(--plum);">📄 Export PDF</button>
+                </div>
+              </div>
+              <!-- Row 2: every filter in one panel -->
+              <div class="tb-filters" role="group" aria-label="Filters">
+                <div class="slider-group">
+                    <span class="slider-cap">Collection</span>
                     <div class="collection-filter" id="collectionFilter"></div>
                 </div>
-                <div class="lot-slider" id="lotStatusSlider">
-                    <div class="lot-slider-thumb"></div>
-                    <button type="button" class="lot-slider-opt" data-mode="all" onclick="setLotStatusFilter('all')">All Lots</button>
-                    <button type="button" class="lot-slider-opt active" data-mode="pending" onclick="setLotStatusFilter('pending')">Pending Lot</button>
+                <div class="slider-group">
+                    <span class="slider-cap">Show</span>
+                    <div class="lot-slider" id="lotStatusSlider">
+                        <div class="lot-slider-thumb"></div>
+                        <button type="button" class="lot-slider-opt" data-mode="all" onclick="setLotStatusFilter('all')">All Lots</button>
+                        <button type="button" class="lot-slider-opt active" data-mode="pending" onclick="setLotStatusFilter('pending')">Pending Lot</button>
+                    </div>
                 </div>
-                <div class="refresh-group">
-                    <span class="sync-status" id="syncStatus" title="Last successful pull from the production sheet"></span>
-                    <button class="reset-btn" id="resetBtn">↻ Refresh Data</button>
+                <div class="slider-group date-filter">
+                    <span class="slider-cap">Period</span>
+                    <button type="button" class="reset-btn date-btn" id="dateBtn" aria-haspopup="dialog"
+                        aria-expanded="false" aria-controls="datePop" onclick="toggleDatePop()">📅 <span
+                            id="dateBtnLabel">Date</span> ▾</button>
+                    <div class="date-pop" id="datePop" role="dialog" aria-label="Choose a period" hidden>
+                        <p class="dp-title">Quick</p>
+                        <div class="dp-quick">
+                            <button type="button" class="reset-btn" id="dpThisMonth" onclick="setQuickMonth(0)">This month</button>
+                            <button type="button" class="reset-btn" id="dpLastMonth" onclick="setQuickMonth(-1)">Last month</button>
+                            <button type="button" class="reset-btn" id="dpClear" onclick="clearOutputPeriod()">Clear</button>
+                        </div>
+                        <p class="dp-title">Date range</p>
+                        <div class="dp-range">
+                            <label>From <input type="date" id="dpFrom"></label>
+                            <label>To <input type="date" id="dpTo"></label>
+                            <button type="button" class="reset-btn" onclick="applyDateRange()">Apply</button>
+                        </div>
+                        <p class="dp-title">Months <span style="text-transform:none;letter-spacing:0;font-weight:400;">— tick one or more</span></p>
+                        <div class="dp-months" id="dpMonths"></div>
+                    </div>
                 </div>
+              </div>
             </div>
 
             <!-- KPIs -->
@@ -2605,8 +2861,25 @@
                 </div>
             </div>
 
+            <!-- STAGE OUTPUT — what each stage finished in the period picked on the Date button -->
+            <div class="tracker-card fadeUp" id="stageOutputCard" style="animation-delay:.3s;display:none;">
+                <div class="tracker-header">
+                    <h3>Stage Output <span id="outputPeriodLabel"></span></h3>
+                    <!-- Which date puts a lot in the period: when the stage sent it on, or when it arrived there -->
+                    <div class="person-bar" id="basisSwitch" style="margin:0;" role="group" aria-label="Count pieces by">
+                        <span class="pb-label">Count:</span>
+                        <button type="button" class="person-btn" id="basisDispatched" aria-pressed="false"
+                            onclick="setOutputBasis('dispatched')">Dispatched</button>
+                        <button type="button" class="person-btn active" id="basisReceived" aria-pressed="true"
+                            onclick="setOutputBasis('received')">Received</button>
+                    </div>
+                </div>
+                <div class="output-chips" id="outputChips"></div>
+                <div id="outputDetail"></div>
+            </div>
+
             <!-- LOT TRACKER with update code -->
-            <div class="tracker-card fadeUp" style="animation-delay:.33s">
+            <div class="tracker-card fadeUp" id="lotTrackerCard" style="animation-delay:.33s">
                 <div class="tracker-header">
                     <h3>Lot Stage Tracker <span>— pick a lot, or search by article / fabric</span></h3>
                     <div class="search-controls">
@@ -2788,6 +3061,7 @@
         </div>
     </div>
 
+    <script src="stage-output.js"></script>
     <script>
         /* ============== CONSTANTS ============== */
         const PALETTE = {
@@ -2918,11 +3192,6 @@
         });
 
         /* ============== QUICK ACTIONS — Refresh Now / Export PDF ============== */
-        const refreshNowBtn = document.getElementById('refreshNowBtn');
-        refreshNowBtn.addEventListener('click', () => {
-            refreshNowBtn.classList.add('spinning');
-            backgroundRefresh().finally(() => refreshNowBtn.classList.remove('spinning'));
-        });
 
         document.getElementById('exportPdfBtn').addEventListener('click', () => {
             window.print();
@@ -3083,8 +3352,9 @@
         /** Show data on screen. `fetchedAt` is when these rows came back from the API:
          *  Date.now() for a live fetch, the stored cache timestamp when replaying cache. */
         function showDashboard(validRows, sourceLabel, fetchedAt) {
-            DATA = validRows.map(normalize);
-            FILTERED = ACTIVE_COLLECTION === 'All' ? DATA.slice() : DATA.filter(d => d.short === ACTIVE_COLLECTION);
+            // One spelling per vendor / item ("Pradeep" not "Pradeep"+"pradeep") before anything groups on them
+            DATA = window.StageOutput.canonicalizeNames(validRows.map(normalize));
+            FILTERED = ACTIVE_COLLECTION === 'All' ? DATA.slice() : DATA.filter(d => collectionOf(d) === ACTIVE_COLLECTION);
             uploadCard.style.display = 'none';
             dashboard.style.display = 'block';
             buildCollectionFilter();
@@ -3371,10 +3641,212 @@
             thumb.style.left = activeBtn.offsetLeft + 'px';
         }
 
+        /* ============== DATE FILTER + STAGE OUTPUT ============== */
+        /* The Date button only drives the Stage Output card. It follows the Collection filter
+           but NOT the Show slider: "Pending Lot" hides delivered lots, and those are exactly
+           the lots that did last month's work. Counting rules live in stage-output.js. */
+        const SO = window.StageOutput;
+        SO.setStages([{ id: 'cut', name: 'Cutting' }, ...STAGES.map(s => ({ id: s.n, name: s.name }))]);
+        const lotLabel = d => `Lot ${d.lotNo}`;
+        // No period until the user picks one — the Stage Output card stays hidden till then
+        let outputPeriod = null;
+        const hasOutputPeriod = () => !!outputPeriod && (outputPeriod.type === 'range'
+            ? !!(outputPeriod.from || outputPeriod.to)
+            : outputPeriod.months.length > 0);
+        let outputStageIdx = 0;   // index into SO.OUTPUT_STAGES — Cutting first
+        let outputGroupName = null;   // vendor (item for Cutting) picked under the stage cards; null = everyone
+        let outputGroupNames = [];    // names behind the vendor buttons, so onclick can pass an index
+        let outputBasis = 'received';   // 'dispatched' | 'received' — which stage date counts
+
+        function outputLots() {
+            return FILTERED;
+        }
+
+        function toggleDatePop(open) {
+            const pop = document.getElementById('datePop');
+            const show = open === undefined ? pop.hidden : open;
+            pop.hidden = !show;
+            document.getElementById('dateBtn').setAttribute('aria-expanded', String(show));
+            if (show) { renderDatePop(); placeDatePop(); }
+        }
+        /* Open under the button, slid sideways just enough to stay on screen — the button
+           moves around as the top bar wraps, so neither a fixed left nor right edge fits all widths. */
+        function placeDatePop() {
+            const pop = document.getElementById('datePop');
+            const btn = document.getElementById('dateBtn').getBoundingClientRect();
+            const margin = 16;
+            const max = document.documentElement.clientWidth - margin - pop.offsetWidth;
+            const left = Math.max(margin, Math.min(btn.left, max));
+            // the popover is positioned inside .date-filter, which also holds the "Period" label
+            pop.style.left = `${left - pop.offsetParent.getBoundingClientRect().left}px`;
+        }
+        document.addEventListener('click', e => {
+            if (!document.getElementById('datePop').hidden && !e.target.closest('.date-filter')) toggleDatePop(false);
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && !document.getElementById('datePop').hidden) {
+                toggleDatePop(false);
+                document.getElementById('dateBtn').focus();
+            }
+        });
+
+        function setOutputPeriod(p) {
+            outputPeriod = p;
+            renderStageOutput();
+            if (!document.getElementById('datePop').hidden) renderDatePop();
+        }
+        function clearOutputPeriod() {
+            setOutputPeriod(null);
+            toggleDatePop(false);
+        }
+        function setQuickMonth(delta) {
+            const key = SO.shiftMonth(SO.monthKey(new Date()), delta);
+            const p = outputPeriod;
+            // a second tap on the month already picked switches the filter off
+            const already = p && p.type === 'months' && p.months.length === 1 && p.months[0] === key;
+            setOutputPeriod(already ? null : { type: 'months', months: [key] });
+            toggleDatePop(false);
+        }
+        function applyDateRange() {
+            let from = document.getElementById('dpFrom').value;
+            let to = document.getElementById('dpTo').value;
+            if (from && to && from > to) [from, to] = [to, from];   // picked backwards — just flip it
+            setOutputPeriod({ type: 'range', from, to });
+            toggleDatePop(false);
+        }
+        function toggleOutputMonth(key, on) {
+            // Ticking a month after a date range starts a fresh month selection
+            const months = outputPeriod && outputPeriod.type === 'months' ? outputPeriod.months.filter(m => m !== key) : [];
+            if (on) months.push(key);
+            setOutputPeriod({ type: 'months', months });
+        }
+        function setOutputStage(i) {
+            if (i !== outputStageIdx) outputGroupName = null;   // a fabricator means nothing at Washing
+            outputStageIdx = i;
+            renderStageOutput();
+        }
+        function setOutputBasis(basis) {
+            outputBasis = basis;
+            for (const [id, b] of [['basisDispatched', 'dispatched'], ['basisReceived', 'received']]) {
+                const btn = document.getElementById(id);
+                btn.classList.toggle('active', b === basis);
+                btn.setAttribute('aria-pressed', String(b === basis));
+            }
+            renderStageOutput();
+        }
+        function setOutputGroup(i) {
+            outputGroupName = i < 0 ? null : outputGroupNames[i];
+            renderStageOutput();
+        }
+
+        function renderDatePop() {
+            const cur = SO.monthKey(new Date());
+            const p = outputPeriod || { type: 'months', months: [] };
+            const single = p.type === 'months' && p.months.length === 1 ? p.months[0] : null;
+            document.getElementById('dpThisMonth').classList.toggle('active', single === cur);
+            document.getElementById('dpLastMonth').classList.toggle('active', single === SO.shiftMonth(cur, -1));
+            document.getElementById('dpClear').hidden = !hasOutputPeriod();
+            document.getElementById('dpFrom').value = p.type === 'range' ? p.from : '';
+            document.getElementById('dpTo').value = p.type === 'range' ? p.to : '';
+
+            const months = SO.availableMonths(outputLots());
+            if (!months.includes(cur)) months.unshift(cur);   // this month is always pickable, even before any work lands
+            const picked = new Set(p.type === 'months' ? p.months : []);
+            let html = '', year = '';
+            for (const key of months) {
+                const y = key.slice(0, 4);
+                if (y !== year) { year = y; html += `<div class="dp-year">${y}</div>`; }
+                html += `<label class="dp-month"><input type="checkbox" ${picked.has(key) ? 'checked' : ''}
+                    onchange="toggleOutputMonth('${key}', this.checked)"> ${SO.monthLabel(key)}</label>`;
+            }
+            document.getElementById('dpMonths').innerHTML = html;
+        }
+
+        function renderStageOutput() {
+            const card = document.getElementById('stageOutputCard');
+            const btn = document.getElementById('dateBtn');
+            const on = hasOutputPeriod();
+            card.style.display = on ? '' : 'none';
+            btn.classList.toggle('active', on);
+            if (!on) {
+                document.getElementById('dateBtnLabel').textContent = 'Date';
+                return;
+            }
+            const label = SO.periodLabel(outputPeriod);
+            document.getElementById('dateBtnLabel').textContent = label;
+            document.getElementById('outputPeriodLabel').textContent = `— ${label}`;
+
+            const summary = SO.summarizeOutput(outputLots(), outputPeriod, outputBasis);
+            // Cutting has one date either way; Shop only has a Received Date (arriving = delivered)
+            const verbOf = st => st.id === 'cut' ? 'cut' : SO.isShop(st.id) ? 'received' : outputBasis;
+            document.getElementById('outputChips').innerHTML = summary.map((st, i) => `
+                <button type="button" class="output-chip${i === outputStageIdx ? ' active' : ''}"
+                    aria-pressed="${i === outputStageIdx}" onclick="setOutputStage(${i})">
+                    <span class="oc-name">${st.name}</span>
+                    <span class="oc-val">${st.pieces.toLocaleString('en-IN')}</span>
+                    <span class="oc-sub">pcs ${verbOf(st)} · ${st.lots} lot${st.lots === 1 ? '' : 's'}</span>
+                </button>`).join('');
+
+            const st = summary[outputStageIdx];
+            // Cutting has only its cut date and Shop only a received date — the switch changes nothing there
+            document.getElementById('basisSwitch').style.display = st.id === 'cut' || SO.isShop(st.id) ? 'none' : '';
+            const detail = document.getElementById('outputDetail');
+            if (!st.rows.length) {
+                detail.innerHTML = `<div class="output-empty">Nothing ${verbOf(st)} at ${esc(st.name)} in ${esc(label.toLowerCase())}.</div>`;
+                return;
+            }
+            const isCut = st.id === 'cut';
+            // Middle stages show both dates so received vs dispatched is plain on every row
+            const dateCols = isCut ? [['Cut On', r => r.date]]
+                : SO.isShop(st.id) ? [['Reached Shop', r => r.recv]]
+                : [['Received On', r => r.recv], ['Dispatched On', r => r.disp]];
+
+            // Who did this stage's work in the period — click one to list only their lots.
+            // A pick that has no work in a newly chosen period falls back to everyone.
+            const groups = SO.groupOutput(st);
+            outputGroupNames = groups.map(g => g.name);
+            if (outputGroupName !== null && !outputGroupNames.includes(outputGroupName)) outputGroupName = null;
+            const pcs = n => n.toLocaleString('en-IN');
+            const lotsTxt = n => `${n} lot${n === 1 ? '' : 's'}`;
+            const groupBtn = (i, name, g, active) => `
+                <button type="button" class="person-btn${active ? ' active' : ''}" aria-pressed="${active}"
+                    onclick="setOutputGroup(${i})">${esc(name)}<span class="pb-count">${pcs(g.pieces)} pcs · ${lotsTxt(g.lots)}</span></button>`;
+            const bar = `
+                <div class="person-bar"><div class="pb-row">
+                    <span class="pb-label">${isCut || SO.isShop(st.id) ? `${esc(st.name)} by item:` : `${esc(st.name)} by:`}</span>
+                    ${groupBtn(-1, 'All', st, outputGroupName === null)}
+                    ${groups.map((g, i) => groupBtn(i, g.name, g, g.name === outputGroupName)).join('')}
+                </div></div>`;
+            const rows = outputGroupName === null ? st.rows : groups.find(g => g.name === outputGroupName).rows;
+
+            detail.innerHTML = bar + `
+                <div class="table-wrap output-table-wrap">
+                    <table class="lot-table output-table">
+                        <thead><tr><th>Lot</th><th>Item</th>${isCut ? '' : '<th>Vendor</th>'}${dateCols.map(([h]) => `<th>${h}</th>`).join('')}<th>Pieces</th></tr></thead>
+                        <tbody>${rows.map(r => `
+                            <tr>
+                                <td class="oc-lot">${esc(lotLabel(r.lot))}</td>
+                                <td class="oc-item">${esc(r.lot.item || '—')}</td>
+                                ${isCut ? '' : `<td class="oc-field" data-label="Vendor">${esc(r.vendor || '—')}</td>`}
+                                ${dateCols.map(([h, get]) => `<td class="oc-field" data-label="${h}">${fmtDate(get(r))}</td>`).join('')}
+                                <td class="oc-pcs">${r.pieces.toLocaleString('en-IN')}<span> pcs</span></td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
+        }
+
         /* ============== COLLECTION FILTER ============== */
+        /* The sheet writes the fabric's arrival date into the collection cell —
+           "Glanza(28/07/2026)" — which made every delivery its own filter chip. The
+           filter groups on the name alone; the fabric column still shows the full text. */
+        function collectionOf(d) {
+            return (d.short || '').replace(/\s*\(.*\)\s*$/, '').trim();
+        }
         function buildCollectionFilter() {
             const wrap = document.getElementById('collectionFilter');
-            const collections = [...new Set(DATA.map(d => d.short).filter(Boolean))].sort();
+            const collections = [...new Set(DATA.map(collectionOf).filter(Boolean))].sort();
+            if (ACTIVE_COLLECTION !== 'All' && !collections.includes(ACTIVE_COLLECTION)) ACTIVE_COLLECTION = 'All';
             const items = ['All', ...collections];
             wrap.innerHTML = items.map(c =>
                 `<button data-c="${c}" class="${c === ACTIVE_COLLECTION ? 'active' : ''}">${c}</button>`
@@ -3383,7 +3855,7 @@
                 btn.onclick = () => {
                     ACTIVE_COLLECTION = btn.dataset.c;
                     wrap.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
-                    FILTERED = ACTIVE_COLLECTION === 'All' ? DATA.slice() : DATA.filter(d => d.short === ACTIVE_COLLECTION);
+                    FILTERED = ACTIVE_COLLECTION === 'All' ? DATA.slice() : DATA.filter(d => collectionOf(d) === ACTIVE_COLLECTION);
                     renderAll();
                 };
             });
@@ -3405,6 +3877,7 @@
             renderCollection();
             renderStageDonuts();
             renderMonthFilter();
+            renderStageOutput();
             renderOverdueTable();
         }
 
@@ -4474,7 +4947,7 @@
                 sel.value = lotNo;
                 if (sel.onchange) sel.onchange();
             }
-            const tracker = document.querySelector('.tracker-card');
+            const tracker = document.getElementById('lotTrackerCard');
             if (tracker) tracker.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 

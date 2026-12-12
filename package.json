@@ -1,0 +1,7 @@
+{
+  "name": "lot-tracking-dashboard",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
